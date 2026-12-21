@@ -66,8 +66,10 @@ body {
 /* Sidebar */
 .sidebar {
   margin-top: 52px;
-  height: 547px;
-  padding: 21px 20px 0;
+  padding: 21px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 .field { margin-bottom: 22px; }
 .field:nth-child(3),
