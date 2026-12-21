@@ -22,9 +22,17 @@ body {
   overflow-x: hidden;
 }
 
+/* Centred page: 175px of air on each side on wide screens, shrinking to 0 as the viewport narrows to 1086px */
+.page {
+  position: relative;
+  max-width: 1436px;
+  margin: 0 auto;
+  padding-inline: clamp(0px, calc((100vw - 1086px) / 2), 175px);
+}
+
 .logo {
   position: absolute;
-  left: 12px;
+  left: calc(14px + clamp(0px, calc((100vw - 1086px) / 2), 175px));
   top: 28px;
   display: flex;
   align-items: center;
@@ -45,7 +53,7 @@ body {
   display: grid;
   grid-template-columns: 259px 1fr;
   gap: 22px;
-  padding: 28px 17px 14px 10px;
+  padding: 28px 14px 14px 14px;
 }
 
 .panel {
