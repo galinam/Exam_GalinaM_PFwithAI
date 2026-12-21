@@ -13,12 +13,22 @@
     prospectRate: 'Процент на отговорите от контакти',
     months: 'Месеци', people: 'души', month: 'Месец',
     locale: 'bg-BG'
+  },
+  es: {
+    language: 'Idioma', currency: 'Moneda', start: 'Inicio de la campaña', end: 'Fin de la campaña',
+    revenue: 'Ingresos totales', aov: 'Valor medio del pedido', prospects: 'Contactos', leads: 'Clientes potenciales',
+    customers: 'Clientes', leadRate: 'Tasa de respuesta de clientes potenciales',
+    prospectRate: 'Tasa de respuesta de contactos',
+    months: 'Meses', people: 'personas', month: 'Mes',
+    locale: 'es-ES'
   }
 };
 
 const SYMBOLS = { USD: '$', EUR: '€', BGN: 'лв', GBP: '£' };
 const EN_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const BG_MONTHS = ['яну', 'фев', 'мар', 'апр', 'май', 'юни', 'юли', 'авг', 'сеп', 'окт', 'ное', 'дек'];
+const ES_MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const MONTH_NAMES = { en: EN_MONTHS, bg: BG_MONTHS, es: ES_MONTHS };
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -26,7 +36,7 @@ const NS = 'http://www.w3.org/2000/svg';
 function formatDate(value, lang) {
   if (!value) return '';
   const [y, m, d] = value.split('-').map(Number);
-  const names = lang === 'bg' ? BG_MONTHS : EN_MONTHS;
+  const names = MONTH_NAMES[lang];
   return `${String(d).padStart(2, '0')}-${names[m - 1]}-${y}`;
 }
 
@@ -151,11 +161,12 @@ function render() {
   document.documentElement.lang = lang;
   $('langWrap').dataset.flag = lang;
   document.querySelectorAll('[data-i18n]').forEach(n => { n.textContent = t[n.dataset.i18n]; });
+  document.querySelectorAll('.card-title').forEach(n => n.classList.toggle('long', n.textContent.length > 12));
   document.querySelectorAll('.cur-sym').forEach(n => { n.textContent = SYMBOLS[$('currency').value]; });
   $('startText').textContent = formatDate($('start').value, lang);
   $('endText').textContent = formatDate($('end').value, lang);
 
-  const fmt = v => Math.round(v).toLocaleString(t.locale === 'bg-BG' ? 'bg-BG' : 'en-US');
+  const fmt = v => Math.round(v).toLocaleString(t.locale === 'en-GB' ? 'en-US' : t.locale);
   const pct = v => (data.prospects > 0 ? Math.round(v / data.prospects * 100) : 0);
   const rows = [
     ['Prospects', data.prospects], ['Leads', data.leads], ['Customers', data.customers]
