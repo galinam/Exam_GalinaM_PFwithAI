@@ -35,7 +35,7 @@
         <div class="select-wrap">
           <select id="currency">
             <option value="USD">$ US Dollar</option>
-            <option value="EUR">€ Euro</option>
+            <option value="EUR" selected>€ Euro</option>
             <option value="BGN">лв Bulgarian Lev</option>
             <option value="GBP">£ British Pound</option>
           </select>
@@ -63,7 +63,7 @@
       <div class="field">
         <label for="revenue" data-i18n="revenue">Total Revenue</label>
         <div class="input-wrap">
-          <span class="prefix cur-sym">$</span>
+          <span class="prefix cur-sym">€</span>
           <input type="number" id="revenue" value="10000" min="0" step="any">
         </div>
       </div>
@@ -71,7 +71,7 @@
       <div class="field">
         <label for="aov" data-i18n="aov">Avg. Order Value</label>
         <div class="input-wrap">
-          <span class="prefix cur-sym">$</span>
+          <span class="prefix cur-sym">€</span>
           <input type="number" id="aov" value="1000" min="0" step="any">
         </div>
       </div>
@@ -140,5 +140,6 @@
   <script src="script.js"></script>
 </body>
 </html>
+
 
 
