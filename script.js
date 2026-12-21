@@ -23,9 +23,6 @@ const BG_MONTHS = ['яну', 'фев', 'мар', 'апр', 'май', 'юни', '
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
 
-// Plot geometry (SVG units)
-const PLOT = { x0: 45, width: 436, top: 43, band: 46.5, step: 51.6 };
-
 function formatDate(value, lang) {
   if (!value) return '';
   const [y, m, d] = value.split('-').map(Number);
@@ -38,14 +35,6 @@ function el(name, attrs = {}, text) {
   for (const k in attrs) node.setAttribute(k, attrs[k]);
   if (text !== undefined) node.textContent = text;
   return node;
-}
-
-function niceStep(max) {
-  const raw = max / 6;
-  const pow = Math.pow(10, Math.floor(Math.log10(raw)));
-  const f = raw / pow;
-  const nice = f >= 5 ? 5 : f >= 2 ? 2 : 1;
-  return nice * pow;
 }
 
 function monthsBetween(start, end) {
@@ -70,55 +59,85 @@ function calculate() {
   return { customers, leads, prospects };
 }
 
+// Picks 1/2/5 × 10^k so the axis has about `target` ticks
+function niceStep(max, target) {
+  const pow = Math.pow(10, Math.floor(Math.log10(max / target)));
+  let best = pow, bestDiff = Infinity;
+  [1, 2, 5, 10].forEach(m => {
+    const diff = Math.abs(max / (m * pow) - target);
+    if (diff < bestDiff) { bestDiff = diff; best = m * pow; }
+  });
+  return best;
+}
+
 function setTooltip(html, evt) {
   const tip = $('tooltip');
   const host = tip.parentElement.getBoundingClientRect();
   tip.innerHTML = html;
   tip.hidden = false;
-  const x = evt.clientX - host.left - tip.offsetWidth - 8;
+  let x = evt.clientX - host.left - tip.offsetWidth - 8;
+  if (x < 0) x = evt.clientX - host.left + 12;
   const y = evt.clientY - host.top - tip.offsetHeight / 2;
-  tip.style.left = `${Math.max(0, x)}px`;
+  tip.style.left = `${x}px`;
   tip.style.top = `${y}px`;
 }
 
 function drawChart(data, t) {
   const svg = $('chart');
+  const W = svg.clientWidth || 500;
+  const H = svg.clientHeight || 408;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   svg.innerHTML = '';
+
+  const compact = H < 380;
+  const x0 = compact ? 34 : 45;
+  const top = compact ? 12 : 43;
+  const reserve = compact ? 34 : 61;
+  const plotW = W - x0 - (compact ? 14 : 28);
   const n = monthsBetween($('start').value, $('end').value);
+  const stepY = (H - top - reserve) / (n - 0.1);
+  const band = stepY * 0.9;
+  const bottom = top + (n - 1) * stepY + band;
+  const axisY = bottom + 6;
+
   const max = Math.max(data.prospects, 1);
-  const scale = PLOT.width / max;
-  const step = niceStep(max);
-  const bottom = PLOT.top + (n - 1) * PLOT.step + PLOT.band;
-  const axisY = Math.max(bottom + 6, 0);
+  const scale = plotW / max;
+  const step = niceStep(max, Math.max(2, Math.round(plotW / 72)));
 
   for (let v = 0; v <= max + 1e-9; v += step) {
-    const x = PLOT.x0 + v * scale;
-    svg.appendChild(el('line', { class: 'grid', x1: x, x2: x, y1: PLOT.top - 6, y2: axisY }));
-    svg.appendChild(el('text', { class: 'tick-x', x, y: axisY + 14 }, `${Math.round(v)} ${t.people}`));
+    const x = x0 + v * scale;
+    svg.appendChild(el('line', { class: 'grid', x1: x, x2: x, y1: top - 6, y2: axisY }));
+    svg.appendChild(el('text', { class: 'tick-x', x, y: axisY + 14 }, `${Math.round(v)}${compact ? '' : ' ' + t.people}`));
   }
-  svg.appendChild(el('line', { class: 'axis', x1: PLOT.x0, x2: PLOT.x0, y1: PLOT.top - 6, y2: axisY }));
+  svg.appendChild(el('line', { class: 'axis', x1: x0, x2: x0, y1: top - 6, y2: axisY }));
 
   svg.appendChild(el('text', {
     class: 'axis-title', x: 0, y: 0,
-    transform: `translate(27 ${(PLOT.top + bottom) / 2}) rotate(-90)`
+    transform: `translate(${x0 - 18} ${(top + bottom) / 2}) rotate(-90)`
   }, t.months));
 
+  const labelEvery = Math.max(1, Math.ceil(14 / stepY));
   for (let i = 1; i <= n; i++) {
-    const y = PLOT.top + (i - 1) * PLOT.step;
+    const y = top + (i - 1) * stepY;
     const share = i / n;
     const p = data.prospects * share, l = data.leads * share, c = data.customers * share;
 
-    svg.appendChild(el('line', { class: 'axis', x1: PLOT.x0 - 4, x2: PLOT.x0, y1: y + PLOT.band / 2, y2: y + PLOT.band / 2 }));
-    svg.appendChild(el('text', { class: 'tick-y', x: PLOT.x0 - 7, y: y + PLOT.band / 2 + 3 }, i));
+    if ((i - 1) % labelEvery === 0) {
+      svg.appendChild(el('line', { class: 'axis', x1: x0 - 4, x2: x0, y1: y + band / 2, y2: y + band / 2 }));
+      svg.appendChild(el('text', { class: 'tick-y', x: x0 - 7, y: y + band / 2 + 3 }, i));
+    }
 
     const g = el('g', { class: 'row' });
-    g.appendChild(el('rect', { class: 'b-prospects', x: PLOT.x0, y, width: p * scale, height: PLOT.band }));
-    g.appendChild(el('rect', { class: 'b-leads', x: PLOT.x0, y, width: l * scale, height: PLOT.band }));
-    g.appendChild(el('rect', { class: 'b-customers', x: PLOT.x0, y, width: c * scale, height: PLOT.band }));
+    g.appendChild(el('rect', { class: 'b-prospects', x: x0, y, width: p * scale, height: band }));
+    g.appendChild(el('rect', { class: 'b-leads', x: x0, y, width: l * scale, height: band }));
+    g.appendChild(el('rect', { class: 'b-customers', x: x0, y, width: c * scale, height: band }));
+    // Transparent full-width hit area so thin or short bars are easy to tap
+    g.appendChild(el('rect', { x: x0, y, width: plotW, height: stepY, fill: 'transparent' }));
     const show = evt => setTooltip(
       `${t.month} #${i}<br>${t.prospects}: ${Math.round(p)}<br>${t.leads}: ${Math.round(l)}<br>${t.customers}: ${Math.round(c)}`, evt);
     g.addEventListener('mouseenter', show);
     g.addEventListener('mousemove', show);
+    g.addEventListener('click', show);
     g.addEventListener('mouseleave', () => { $('tooltip').hidden = true; });
     svg.appendChild(g);
   }
@@ -162,4 +181,5 @@ document.querySelectorAll('.date-wrap input').forEach(n => {
   n.addEventListener('click', () => { if (n.showPicker) { try { n.showPicker(); } catch (e) { /* ignore */ } } });
 });
 render();
-
+window.addEventListener('resize', render);
+document.addEventListener('click', e => { if (!e.target.closest('.row')) $('tooltip').hidden = true; });
