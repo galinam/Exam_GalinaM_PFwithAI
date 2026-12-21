@@ -3,7 +3,7 @@
     language: 'Language', currency: 'Currency', start: 'Campaign Start', end: 'Campaign End',
     revenue: 'Total Revenue', aov: 'Avg. Order Value', prospects: 'Prospects', leads: 'Leads',
     customers: 'Customers', leadRate: 'Lead Response Rate', prospectRate: 'Prospect Response Rate',
-    months: 'Months', people: 'people', month: 'Month', follow: 'Follow us',
+    months: 'Months', people: 'people', month: 'Month',
     locale: 'en-GB'
   },
   bg: {
@@ -11,7 +11,7 @@
     revenue: 'Общ оборот', aov: 'Средна стойност на поръчка', prospects: 'Контакти', leads: 'Потенциални клиенти',
     customers: 'Клиенти', leadRate: 'Процент на отговорите от потенциални клиенти',
     prospectRate: 'Процент на отговорите от контакти',
-    months: 'Месеци', people: 'души', month: 'Месец', follow: 'Последвайте ни',
+    months: 'Месеци', people: 'души', month: 'Месец',
     locale: 'bg-BG'
   },
   es: {
@@ -19,7 +19,7 @@
     revenue: 'Ingresos totales', aov: 'Valor medio del pedido', prospects: 'Contactos', leads: 'Clientes potenciales',
     customers: 'Clientes', leadRate: 'Tasa de respuesta de clientes potenciales',
     prospectRate: 'Tasa de respuesta de contactos',
-    months: 'Meses', people: 'personas', month: 'Mes', follow: 'Síguenos',
+    months: 'Meses', people: 'personas', month: 'Mes',
     locale: 'es-ES'
   }
 };
